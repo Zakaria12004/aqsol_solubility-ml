@@ -8,3 +8,5 @@ rdkit
 ipykernel
 jupyter
 xgboost
+catboost
+joblib
