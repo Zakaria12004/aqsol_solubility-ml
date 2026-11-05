@@ -6,3 +6,22 @@ data/
 wheels/
 *.pkl
 mlruns/
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Models and training artifacts
+models/
+*.joblib
+catboost_info/
+
+# MLflow
+mlruns/
+mlflow.db
+
+# Secrets
+.env
+EOF
