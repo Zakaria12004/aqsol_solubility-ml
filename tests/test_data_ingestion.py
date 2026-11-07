@@ -27,7 +27,7 @@ def test_load_data_clean(tmp_path):
     # Assert 1: Verify schema filtering dropped the 'SD' metadata column
     # Example: Before headers = ['SMILES', 'Y', 'SD'] -> After headers = ['SMILES', 'Y']
     assert list(df.columns) == ["SMILES", "Y"]
-    
+
     # Assert 2: Verify only valid, non-duplicate SMILES survive the cleaning steps
     # Example: Before SMILES = ["CCO", "CCO", "not_a_smiles", "c1ccccc1", None] 
     #          -> After SMILES = ["CCO", "c1ccccc1"]
