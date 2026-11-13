@@ -110,7 +110,7 @@ def cluster_labels(smiles: list[str], cutoff: float = 0.6) -> list[str]:
         # Calculate Tanimoto similarity of current molecule (fp) against ALL molecules at once
         smi = np.asarray(DataStructs.BulkTanimotoSimilarity(fp,fps))
         # Get indices of molecules meeting or exceeding the minimum similarity, excluding itself (j != i)
-        neighbors.append(int(j) for j in np.flatnonzero(smi < min_similary) if j != i)
+        neighbors.append([int(j) for j in np.flatnonzero(smi >= min_similary) if j != i])
 
     return _leader_clusters(neighbors)
 

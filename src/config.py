@@ -21,7 +21,7 @@ class DataConfig:
     # Data splitting technique ("scaffold" groups compounds by chemical core structure)
     split_strategy:str = "scaffold"
 
-    def _post_init__(self):
+    def __post_init__(self):
 
         """
         Defensive validation hook executed automatically immediately after __init__.
