@@ -20,7 +20,7 @@ class DataConfig:
     cluster_cutoff: float = 0.6
     # Data splitting technique ("scaffold" groups compounds by chemical core structure)
     split_strategy:str = "scaffold"
-
+    model_path: Path = PATH_ROOT / "models" / "model.joblib"  # Path to save trained model bundle
     def __post_init__(self):
 
         """
