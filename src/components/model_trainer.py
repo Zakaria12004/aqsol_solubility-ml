@@ -195,6 +195,7 @@ class ModelTrainer:
     def run(self, data:TransformedData) -> ModelResult:
         """Orchestrate all 4 training stages in strict leak-free order."""
         table = self.cross_validate(data)
+        self.cv_table = table
         logger.info("Top 5 models:\n%s", table.head(5).to_string())
         result = self.evaluate_best(table, data)
         self.fit_and_save(result, data)

@@ -30,7 +30,8 @@ class TrainPipeline:
         with mlflow.start_run():
             mlflow.log_params({k : str(v) for k, v in dataclasses.asdict(cfg).items()})
 
-            result = ModelTrainer(cfg).run(data)
+            trainer = ModelTrainer(cfg)
+            result = trainer.run(data)
 
             mlflow.log_params({"model_name": result.model_name,
                                "feature_set": result.feature_set})
@@ -38,6 +39,8 @@ class TrainPipeline:
             if result.baseline_cv_rmse is not None:
                 mlflow.log_metric("base_line_cv_rmse", result.baseline_cv_rmse)
             mlflow.log_metrics({f"test_{k}": v for k, v in result.test_metrics.items()})
+            mlflow.log_text(trainer.cv_table.to_csv(index=False), "cv_table.csv")
+            mlflow.log_artifact(str(cfg.model_path))
         return result
 def main():
         result = TrainPipeline().run()

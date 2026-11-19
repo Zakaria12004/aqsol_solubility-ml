@@ -1,3 +1,4 @@
+import pandas as pd
 from src.config import DataConfig
 from src.pipeline import train_pipeline
 from src.pipeline.train_pipeline import TrainPipeline
@@ -29,6 +30,7 @@ def test_pipeline_runs_the_steps_in_order_and_returns_the_result(monkeypatch, tm
     fake_result = FakeResult()
 
     class Fake_trainer:
+        cv_table = pd.DataFrame({"models": ["CatBoost"], "rmse":[1]})
         def __init__(self,config):
             pass
         def run(self, data):
@@ -39,6 +41,8 @@ def test_pipeline_runs_the_steps_in_order_and_returns_the_result(monkeypatch, tm
     monkeypatch.setattr(train_pipeline,"DataTransformer", Fake_trasformer)
     monkeypatch.setattr(train_pipeline,"ModelTrainer", Fake_trainer)
 
+    dummy_model = tmp_path / "model.joblib"
+    dummy_model.write_text("fake")
     uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
-    assert TrainPipeline(DataConfig(), tracking_uri = uri).run() is fake_result
+    assert TrainPipeline(DataConfig(model_path=dummy_model), tracking_uri = uri).run() is fake_result
     assert calls == ["load", ("transform", "clean_df"), ("train", "data")]
