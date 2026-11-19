@@ -30,7 +30,13 @@ def test_pipeline_runs_the_steps_in_order_and_returns_the_result(monkeypatch, tm
     fake_result = FakeResult()
 
     class Fake_trainer:
-        cv_table = pd.DataFrame({"models": ["CatBoost"], "rmse":[1]})
+        cv_table = pd.DataFrame([{"Model": "CatBoost",
+                                "Feature Set": "base",
+                                "CV_RMSE": 1.0,
+                                "CV_STD": 0.1,
+                                "CV_R2": 0.8,
+                                "Train_RMSE": 0.9,
+                                "Gap": 0.1,}])
         def __init__(self,config):
             pass
         def run(self, data):

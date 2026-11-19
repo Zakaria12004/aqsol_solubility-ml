@@ -41,6 +41,20 @@ class TrainPipeline:
             mlflow.log_metrics({f"test_{k}": v for k, v in result.test_metrics.items()})
             mlflow.log_text(trainer.cv_table.to_csv(index=False), "cv_table.csv")
             mlflow.log_artifact(str(cfg.model_path))
+
+            for _, row in trainer.cv_table.iterrows():
+                 with mlflow.start_run(run_name= f"{row["Model"]} | {row['Feature Set']}", nested=True):
+                      mlflow.log_params({
+                           'model': row['Model'],
+                           "Feature Set": row['Feature Set']
+                      })
+                      mlflow.log_metrics({
+                           "cv_rmse": float(row["CV_RMSE"]),
+                           "cv_std": float(row['CV_STD']),
+                           "cv_r2": float(row['CV_R2']),
+                           "train_rmse": float(row['Train_RMSE']),
+                           "gap": float(row["Gap"])
+                      })
         return result
 def main():
         result = TrainPipeline().run()
