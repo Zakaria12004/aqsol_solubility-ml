@@ -1,3 +1,8 @@
+import dataclasses
+from pathlib import Path
+
+import mlflow
+
 from src.components.data_ingestion import DataIngestion
 from src.components.data_transformation import DataTransformer
 from src.components.model_trainer import ModelResult, ModelTrainer
@@ -5,22 +10,38 @@ from src.config import DataConfig
 from src.logger import get_logger
 
 logger = get_logger(__name__)
-
+MLFLOW_DB = Path(__file__).resolve().parents[2] / "mlflow.db"
+EXPERIMENT = "aqsol-solubility"
 
 class TrainPipeline:
-    def __init__(self, config: DataConfig | None=None ):
-        self.config = config or DataConfig
+    def __init__(self, config: DataConfig | None=None, tracking_uri: str | None=None ):
+        self.config = config or DataConfig()
+        self.tracking_uri = tracking_uri or f"sqlite:///{MLFLOW_DB}"
 
-    def run(self) -> ModelResult:
+    def run(self):
         cfg = self.config
+
+        mlflow.set_tracking_uri(self.tracking_uri)
+        mlflow.set_experiment(EXPERIMENT)
+
         df = DataIngestion(cfg).load_data()
         data = DataTransformer(cfg).transform(df)
-        return ModelTrainer(cfg).run(data)
 
-def main() -> None:
-    result = TrainPipeline().run()
-    logger.info("training finished: %s", result)
+        with mlflow.start_run():
+            mlflow.log_params({k : str(v) for k, v in dataclasses.asdict(cfg).items()})
 
+            result = ModelTrainer(cfg).run(data)
+
+            mlflow.log_params({"model_name": result.model_name,
+                               "feature_set": result.feature_set})
+            mlflow.log_metric("CV_RMSE", result.cv_rmse)
+            if result.baseline_cv_rmse is not None:
+                mlflow.log_metric("base_line_cv_rmse", result.baseline_cv_rmse)
+            mlflow.log_metrics({f"test_{k}": v for k, v in result.test_metrics.items()})
+        return result
+def main():
+        result = TrainPipeline().run()
+        logger.info("training finished: %s", result)
 
 if __name__ == "__main__":
-    main()
+        main()
