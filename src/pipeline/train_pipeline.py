@@ -1,7 +1,9 @@
 import dataclasses
 from pathlib import Path
+import joblib
 
 import mlflow
+from mlflow.models import infer_signature
 
 from src.components.data_ingestion import DataIngestion
 from src.components.data_transformation import DataTransformer
@@ -41,6 +43,18 @@ class TrainPipeline:
             mlflow.log_metrics({f"test_{k}": v for k, v in result.test_metrics.items()})
             mlflow.log_text(trainer.cv_table.to_csv(index=False), "cv_table.csv")
             mlflow.log_artifact(str(cfg.model_path))
+
+            bundle = joblib.load(cfg.model_path)
+            model = bundle["model"]
+            X_example = data.X_train[bundle["feature"]].head(5)
+            #instead of joblib file basic make it mlflow Model
+            mlflow.sklearn.log_model(
+                 sk_model= model,
+                 name= "model",
+                 signature= infer_signature(X_example, model.predict(X_example)),
+                 input_example= X_example,
+                 skops_trusted_types=["catboost.core.CatBoostRegressor"]
+            )
 
             for _, row in trainer.cv_table.iterrows():
                  with mlflow.start_run(run_name= f"{row["Model"]} | {row['Feature Set']}", nested=True):
