@@ -53,7 +53,8 @@ class TrainPipeline:
                  name= "model",
                  signature= infer_signature(X_example, model.predict(X_example)),
                  input_example= X_example,
-                 skops_trusted_types=["catboost.core.CatBoostRegressor"]
+                 skops_trusted_types=["catboost.core.CatBoostRegressor"],
+                 registered_model_name="aqsol_solubility"
             )
 
             for _, row in trainer.cv_table.iterrows():
