@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 import joblib
 from dataclasses import dataclass
-from importlib_metadata import PackageNotFoundError, version
+from importlib.metadata import PackageNotFoundError, version
 
 from rdkit import Chem
 
