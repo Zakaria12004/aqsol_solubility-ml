@@ -6,6 +6,7 @@ from sklearn.dummy import DummyRegressor
 from src.features import base_cols, eng_cols, smiles_toframe
 from src.pipeline.predict_pipeline import InvalidSmileError, PredictPipeline
 
+
 def make_bundle(tmp_path):
     cols = list(base_cols + eng_cols)
     X = smiles_toframe(["CCO", "CCC", "c1ccccc1"], cols)

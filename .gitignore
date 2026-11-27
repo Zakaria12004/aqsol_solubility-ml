@@ -14,8 +14,9 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Models and training artifacts
-models/
+models/*
 *.joblib
+!models/model.joblib
 catboost_info/
 
 # MLflow
