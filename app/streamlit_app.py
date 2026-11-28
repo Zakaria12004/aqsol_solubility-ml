@@ -18,7 +18,7 @@ EXAMPLES = {
     "Ethanol": "CCO",
     "Paracetamol": "CC(=O)NC1=CC=C(O)C=C1",
     "Ibuprofen": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O",
-    "Naphthalene": "C1=CC=C2C=CC=CC2=C1"
+    "Naphthalene": "C1=CC=C2C=CC=CC2=C1",
 }
 
 BANDS = [(-1, "High"), (-3, "Moderate"), (-5, "Low")]
@@ -34,17 +34,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
 @st.cache_resource
 def load_pipeline():
     from src.pipeline.predict_pipeline import PredictPipeline
 
     return PredictPipeline()
 
-def predict(smiles: list[str])-> list[dict]:
+
+def predict(smiles: list[str]) -> list[dict]:
     if API_URL:
         import requests
 
-        out=[]
+        out = []
         for i in range(0, len(smiles), 100):
             r = requests.post(
                 f"{API_URL}/predict/batch", json={"smiles": smiles[i : i + 100]}, timeout=60
@@ -55,24 +57,28 @@ def predict(smiles: list[str])-> list[dict]:
                 out.append(item)
         return out
     res = load_pipeline().predict(smiles)
-    return[
+    return [
         {"smiles": x.smiles, "canonical_smiles": x.canonical, "log_s": x.log_s, "error": x.error}
         for x in res
     ]
 
-def bands(log_s: float)-> str:
+
+def bands(log_s: float) -> str:
     for num, name in BANDS:
         if log_s >= num:
             return name
     return "Very Low"
 
+
 def fmt(x: float) -> str:
     return f"{x:.3g}"
+
 
 def esol(logp: float, mw: float, rotb: int, arom_prop: float) -> float:
     return 0.16 - 0.63 * logp - 0.0062 * mw + 0.066 * rotb - 0.74 * arom_prop
 
-def mol_props(canonical: str)-> dict:
+
+def mol_props(canonical: str) -> dict:
     mol = Chem.MolFromSmiles(canonical)
     mw = Descriptors.MolWt(mol)
     logp = Crippen.MolLogP(mol)
@@ -104,8 +110,10 @@ def mol_props(canonical: str)-> dict:
         "esol": esol(logp, mw, rotb, arom_prop),
     }
 
+
 def use_examples():
     st.session_state["smiles"] = EXAMPLES.get(st.session_state["example"], "")
+
 
 st.session_state.setdefault("history", [])
 st.session_state.setdefault("last", None)
@@ -122,9 +130,7 @@ st.write("Estimate logS (mol/L, water, about 25 C) from a SMILES string")
 tab_single, tab_batch = st.tabs(["Single Molecule", "Batch (CSV)"])
 
 with tab_single:
-    st.selectbox(
-        "Examples", ["(none)"] + list(EXAMPLES), key="example", on_change=use_examples
-    )
+    st.selectbox("Examples", ["(none)"] + list(EXAMPLES), key="example", on_change=use_examples)
     st.text_input("Smiles", key="smiles", placeholder="CCO")
 
     if st.button("Predict", type="primary"):
@@ -135,15 +141,19 @@ with tab_single:
                 if res["log_s"] is None:
                     st.session_state["last"] = {"error": True, "smiles": smi}
                 else:
-                    st.session_state["last"]= {"error": False, **res, **mol_props(res["canonical_smiles"])}
+                    st.session_state["last"] = {
+                        "error": False,
+                        **res,
+                        **mol_props(res["canonical_smiles"]),
+                    }
                     st.session_state["history"].insert(
                         0,
                         {
                             "SMILES": res["canonical_smiles"],
                             "Log_S": round(res["log_s"], 2),
                             "MW": round(st.session_state["last"]["mw"], 2),
-                            "Class": bands(res["log_s"])
-                        }
+                            "Class": bands(res["log_s"]),
+                        },
                     )
     last = st.session_state["last"]
     if last and last["error"]:
@@ -184,18 +194,23 @@ with tab_single:
         d1.metric("QED", f"{last['qed']:.2f}", help="0 to 1, higher = more drug-like")
         n_bad = len(last["violations"])
         if n_bad <= 1:
-             d1.success(f"Passes Lipinski's rule of five ({n_bad} violation)")
+            d1.success(f"Passes Lipinski's rule of five ({n_bad} violation)")
         else:
             d1.warning("Fails Lipinski: " + ", ".join(last["violations"]))
         d2.dataframe(
             pd.DataFrame(
                 {
                     "Property": ["MW", "LogP", "HBD", "HBA"],
-                    "Value": [round(last["mw"], 1), round(last["logp"], 2), last["hbd"], last["hba"]],
+                    "Value": [
+                        round(last["mw"], 1),
+                        round(last["logp"], 2),
+                        last["hbd"],
+                        last["hba"],
+                    ],
                     "Limit": ["<= 500", "<= 5", "<= 5", "<= 10"],
                 }
             ),
-            hide_index=True
+            hide_index=True,
         )
 
         left, right = st.columns(2)
