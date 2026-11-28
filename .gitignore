@@ -26,3 +26,6 @@ mlflow.db
 # Secrets
 .env
 EOF
+.coverage
+coverage.xml
+htmlcov/
